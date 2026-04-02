@@ -1,7 +1,23 @@
-import { Detail, ActionPanel, Action } from "@raycast/api";
+import { Action, ActionPanel, Detail, updateCommandMetadata } from '@raycast/api';
+import { useEffect, useState } from 'react';
 
 export default function Command() {
-  const isoDateTime = new Date().toISOString();
+  const [isoDateTime, setIsoDateTime] = useState(() => new Date().toISOString());
+
+  useEffect(() => {
+    const tick = () => {
+      const current = new Date().toISOString();
+      setIsoDateTime(current);
+      void updateCommandMetadata({ subtitle: current });
+    };
+
+    tick();
+    const intervalId = setInterval(tick, 1000);
+
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, []);
 
   return (
     <Detail
